@@ -26,7 +26,6 @@
       position: relative;
     }
 
-    /* Particles canvas */
     #particles {
       position: fixed;
       top: 0;
@@ -37,11 +36,7 @@
       pointer-events: none;
     }
 
-    /* Content above particles */
-    header, .section, .iframe-overlay {
-      position: relative;
-      z-index: 1;
-    }
+    header, .section { position: relative; z-index: 1; }
 
     header {
       position: sticky;
@@ -59,6 +54,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
     }
 
     .logo {
@@ -66,10 +63,14 @@
       font-size: 1.7rem;
       letter-spacing: 1px;
       background: linear-gradient(120deg, #fff, var(--gold-1), #fff);
+      background-size: 200% auto;
       -webkit-background-clip: text;
+      background-clip: text;
       -webkit-text-fill-color: transparent;
       animation: shine 6s linear infinite;
     }
+
+    .nav-links { display: flex; gap: 14px; flex-wrap: wrap; }
 
     .nav a button {
       background: linear-gradient(135deg, var(--gold-1), var(--gold-3));
@@ -100,13 +101,11 @@
       font-weight: 900;
       background: linear-gradient(120deg, #fff, var(--gold-1));
       -webkit-background-clip: text;
+      background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
-    .search-bar {
-      max-width: 420px;
-      margin: 0 auto 30px;
-    }
+    .search-bar { max-width: 420px; margin: 0 auto 30px; }
 
     .search-bar input {
       width: 100%;
@@ -118,6 +117,8 @@
       font-size: 1.05rem;
       outline: none;
     }
+
+    .search-bar input:focus { box-shadow: 0 0 25px rgba(255,215,120,.35); }
 
     .games {
       display: grid;
@@ -136,7 +137,8 @@
       position: relative;
       overflow: hidden;
       transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s;
-      display: block;
+      display: flex;
+      flex-direction: column;
     }
 
     .game::before {
@@ -164,6 +166,7 @@
       box-shadow: 0 0 30px rgba(255,215,120,.25);
       position: relative;
       z-index: 1;
+      background: #120d03;
     }
 
     .thumb img {
@@ -205,6 +208,12 @@
       box-shadow: 0 0 55px rgba(255,215,120,.75);
     }
 
+    .empty {
+      grid-column: 1 / -1;
+      color: rgba(245,245,245,.6);
+      font-size: 1.1rem;
+    }
+
     .iframe-overlay {
       display: none;
       position: fixed;
@@ -216,11 +225,7 @@
       flex-direction: column;
     }
 
-    .iframe-controls {
-      margin-bottom: 14px;
-      display: flex;
-      gap: 14px;
-    }
+    .iframe-controls { margin-bottom: 14px; display: flex; gap: 14px; }
 
     .iframe-controls button {
       background: linear-gradient(135deg, var(--gold-1), var(--gold-3));
@@ -247,13 +252,12 @@
 
 <body>
 
-<!-- Particles canvas -->
 <canvas id="particles"></canvas>
 
 <header>
   <div class="nav">
     <div class="logo">VERTEX GOLD</div>
-    <div style="display:flex; gap:14px;">
+    <div class="nav-links">
       <a href="index.html"><button>Hub</button></a>
       <a href="play.html"><button>Games</button></a>
       <a href="apps.html"><button>Apps</button></a>
@@ -277,30 +281,79 @@
   </div>
   <iframe id="gameFrame" allow="fullscreen; autoplay; gamepad; pointer-lock"></iframe>
 </div>
+
 <!-- Firebase -->
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
 <script>
-  const firebaseConfig = {
-    apiKey: "AIzaSyD07fOBYVg0woUjkPcOBbVgCNi3ekCkI60",
-    authDomain: "http://goldubgserver.firebaseapp.com/",
-    databaseURL: "https://goldubgserver-default-rtdb.europe-west1.firebasedatabase.app/",
-    projectId: "goldubgserver"
-  };
-  firebase.initializeApp(firebaseConfig);
-  const db = firebase.database();
-  const connectionsRef = db.ref("connections");
-  const connectedRef = db.ref(".info/connected");
-  connectedRef.on("value", snap => {
-    if (snap.val() === true) {
-      const con = connectionsRef.push(true);
-      con.onDisconnect().remove();
-    }
-  });
+  try {
+    const firebaseConfig = {
+      apiKey: "AIzaSyD07fOBYVg0woUjkPcOBbVgCNi3ekCkI60",
+      authDomain: "goldubgserver.firebaseapp.com",
+      databaseURL: "https://goldubgserver-default-rtdb.europe-west1.firebasedatabase.app/",
+      projectId: "goldubgserver"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const connectionsRef = db.ref("connections");
+    const connectedRef = db.ref(".info/connected");
+    connectedRef.on("value", snap => {
+      if (snap.val() === true) {
+        const con = connectionsRef.push(true);
+        con.onDisconnect().remove();
+      }
+    });
+  } catch (err) {
+    console.warn("Firebase unavailable:", err);
+  }
 </script>
 
 <script>
+/* =====================================================================
+   ADD YOUR GAMES HERE
+   ---------------------------------------------------------------------
+   Copy one of the blocks below, paste it at the end of the list (keep
+   the comma between blocks), and edit it.
+
+   name  : the title shown on the card
+   image : thumbnail picture (path like "images/mygame.png" or a full URL)
+   src   : the game itself. Either a path to a game HTML file
+           ("games/mygame.html") or a full URL ("https://...").
+
+   OPTIONAL – paste the whole game's code right here instead of a file:
+   use  html: `...paste the full game HTML here...`   (instead of src)
+   If the game code contains backticks (`) or ${ } this won't work – put
+   it in a separate file and use src instead.
+   ===================================================================== */
+const games = [
+  {
+    name: "Example Game",
+    image: "images/example.png",
+    src: "games/example.html"
+  },
+  {
+    name: "Another Game",
+    image: "images/another.png",
+    src: "games/another.html"
+  },
+  {
+    name: "Inline Game Demo",
+    image: "images/demo.png",
+    html: `<!DOCTYPE html>
+<html><body style="margin:0;background:#111;color:#ffe08a;display:flex;align-items:center;justify-content:center;height:100vh;font-family:sans-serif">
+<h1>Paste your game code here!</h1>
+</body></html>`
+  }
+  // ← add new games above this line (put a comma after the previous game)
+];
+
+/* Games pinned to the top (use the exact name). Everything else is A–Z. */
+const priorityGames = [
+  "[!] REQUEST GAME"
+];
+
+/* ===================== Everything below just works ===================== */
 const searchInput = document.getElementById('search');
 const gameList = document.getElementById('gameList');
 const overlay = document.getElementById('iframeOverlay');
@@ -308,89 +361,96 @@ const iframe = document.getElementById('gameFrame');
 const closeBtn = document.getElementById('closeBtn');
 const fullscreenBtn = document.getElementById('fullscreenBtn');
 
-// ----- PRIORITY GAMES (change names to your VIP list) -----
-const priorityGames = [
-  "[!] REQUEST GAME",
-  "R0blox",
-  "F0rtnite",
-  ""
-];
+function openGame(game) {
+  overlay.style.display = 'flex';
+  if (game.html) {
+    iframe.removeAttribute('src');
+    iframe.srcdoc = game.html;
+  } else {
+    iframe.removeAttribute('srcdoc');
+    iframe.src = game.src;
+  }
+}
 
-// Fetch and display games
-fetch('data/games.json')
-  .then(res => res.json())
-  .then(data => {
-    gameList.innerHTML = '';
+function closeGame() {
+  overlay.style.display = 'none';
+  iframe.removeAttribute('srcdoc');
+  iframe.src = 'about:blank';
+}
 
-    // Sort games: priority first, then alphabetical
-    data.sort((a, b) => {
-      const aIndex = priorityGames.indexOf(a.name);
-      const bIndex = priorityGames.indexOf(b.name);
-
-      if (aIndex !== -1 && bIndex !== -1) return aIndex - bIndex; // both priority
-      if (aIndex !== -1) return -1; // only a is priority
-      if (bIndex !== -1) return 1;  // only b is priority
-      return a.name.localeCompare(b.name); // neither priority → alphabetical
-    });
-
-    data.forEach(game => {
-      const card = document.createElement('div');
-      card.className = 'game';
-      card.dataset.name = game.name;
-      card.innerHTML = `
-        <div class="thumb"><img src="${game.image}" alt="${game.name}"></div>
-        <h3>${game.name}</h3>
-        <button class="play">Play</button>
-      `;
-      const playBtn = card.querySelector('.play');
-      playBtn.addEventListener('click', () => {
-        overlay.style.display = 'flex';
-        fetch(game.src)
-          .then(r => r.text())
-          .then(html => {
-            const doc = iframe.contentDocument || iframe.contentWindow.document;
-            doc.open();
-            doc.write(html);
-            doc.close();
-          })
-          .catch(() => {
-            const doc = iframe.contentDocument || iframe.contentWindow.document;
-            doc.open();
-            doc.write(`<h2 style="color:white;padding:20px;">Failed to load game</h2>`);
-            doc.close();
-          });
-      });
-      gameList.appendChild(card);
-    });
+function renderGames() {
+  const sorted = [...games].sort((a, b) => {
+    const ai = priorityGames.indexOf(a.name);
+    const bi = priorityGames.indexOf(b.name);
+    if (ai !== -1 && bi !== -1) return ai - bi;
+    if (ai !== -1) return -1;
+    if (bi !== -1) return 1;
+    return a.name.localeCompare(b.name);
   });
 
-// Search functionality
+  gameList.innerHTML = '';
+
+  sorted.forEach(game => {
+    const card = document.createElement('div');
+    card.className = 'game';
+    card.dataset.name = game.name;
+
+    const thumb = document.createElement('div');
+    thumb.className = 'thumb';
+    const img = document.createElement('img');
+    img.src = game.image || '';
+    img.alt = game.name;
+    img.loading = 'lazy';
+    thumb.appendChild(img);
+
+    const title = document.createElement('h3');
+    title.textContent = game.name;
+
+    const btn = document.createElement('button');
+    btn.className = 'play';
+    btn.textContent = 'Play';
+    btn.addEventListener('click', () => openGame(game));
+
+    card.append(thumb, title, btn);
+    gameList.appendChild(card);
+  });
+
+  const empty = document.createElement('p');
+  empty.className = 'empty';
+  empty.id = 'emptyMsg';
+  empty.textContent = 'No games found.';
+  empty.style.display = sorted.length ? 'none' : 'block';
+  gameList.appendChild(empty);
+}
+
 searchInput.addEventListener('input', () => {
-  const q = searchInput.value.toLowerCase();
+  const q = searchInput.value.toLowerCase().trim();
+  let visible = 0;
   document.querySelectorAll('.game').forEach(g => {
-    g.style.display = g.dataset.name.toLowerCase().includes(q) ? 'block' : 'none';
+    const show = g.dataset.name.toLowerCase().includes(q);
+    g.style.display = show ? '' : 'none';
+    if (show) visible++;
   });
+  document.getElementById('emptyMsg').style.display = visible ? 'none' : 'block';
 });
 
-// Overlay controls
-closeBtn.onclick = () => {
-  overlay.style.display = 'none';
-  iframe.src = '';
-  iframe.srcdoc = '';
-};
+closeBtn.addEventListener('click', closeGame);
 
-fullscreenBtn.onclick = () => {
+fullscreenBtn.addEventListener('click', () => {
   if (iframe.requestFullscreen) iframe.requestFullscreen();
-};
+});
 
 overlay.addEventListener('click', e => {
-  if (e.target === overlay) {
-    overlay.style.display = 'none';
-    iframe.src = '';
-    iframe.srcdoc = '';
-  }
+  if (e.target === overlay) closeGame();
 });
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && overlay.style.display === 'flex' && !document.fullscreenElement) closeGame();
+});
+
+renderGames();
 </script>
+
 <script>
 // ===== Networked particles with mouse interaction =====
 const canvas = document.getElementById("particles");
@@ -400,23 +460,16 @@ const particleCount = 80;
 const lineDistance = 120;
 let mouse = { x: null, y: null };
 
-window.addEventListener('resize', () => {
+function resizeCanvas() {
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
-});
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
 
-canvas.width = window.innerWidth;
-canvas.height = window.innerHeight;
-
-canvas.addEventListener('mousemove', e => {
-  mouse.x = e.x;
-  mouse.y = e.y;
-});
-
-canvas.addEventListener('mouseleave', () => {
-  mouse.x = null;
-  mouse.y = null;
-});
+// canvas has pointer-events:none, so listen on the window instead
+window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+window.addEventListener('mouseout', e => { if (!e.relatedTarget) { mouse.x = null; mouse.y = null; } });
 
 class Particle {
   constructor() {
@@ -434,21 +487,20 @@ class Particle {
     if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
     if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
 
-    // Move slightly toward mouse
-    if (mouse.x && mouse.y) {
+    if (mouse.x !== null && mouse.y !== null) {
       const dx = mouse.x - this.x;
       const dy = mouse.y - this.y;
       const dist = Math.sqrt(dx*dx + dy*dy);
       if (dist < 100) {
-        this.x -= dx*0.005;
-        this.y -= dy*0.005;
+        this.x -= dx * 0.02;
+        this.y -= dy * 0.02;
       }
     }
   }
   draw() {
     ctx.fillStyle = this.color;
     ctx.beginPath();
-    ctx.arc(this.x, this.y, this.size, 0, Math.PI*2);
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
     ctx.fill();
   }
 }
@@ -460,7 +512,7 @@ function connectParticles() {
       const dy = particlesArray[a].y - particlesArray[b].y;
       const distance = Math.sqrt(dx*dx + dy*dy);
       if (distance < lineDistance) {
-        ctx.strokeStyle = `rgba(255,200,90,${1 - distance/lineDistance} )`;
+        ctx.strokeStyle = `rgba(255,200,90,${(1 - distance/lineDistance) * 0.6})`;
         ctx.lineWidth = 0.7;
         ctx.beginPath();
         ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
@@ -473,17 +525,12 @@ function connectParticles() {
 
 function initParticles() {
   particlesArray = [];
-  for (let i = 0; i < particleCount; i++) {
-    particlesArray.push(new Particle());
-  }
+  for (let i = 0; i < particleCount; i++) particlesArray.push(new Particle());
 }
 
 function animateParticles() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  particlesArray.forEach(p => {
-    p.update();
-    p.draw();
-  });
+  particlesArray.forEach(p => { p.update(); p.draw(); });
   connectParticles();
   requestAnimationFrame(animateParticles);
 }
