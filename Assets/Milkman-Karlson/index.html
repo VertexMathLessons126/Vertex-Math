@@ -51,6 +51,36 @@
             height: 24px;
             background: url('TemplateData/fullscreen.png') no-repeat center;
         }
+
+        #graphics-warning {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            max-width: 90%;
+            padding: 14px 20px;
+            background: rgba(0, 0, 0, 0.85);
+            border: 2px solid #FFD700;
+            border-radius: 10px;
+            color: #FFD700;
+            font-family: Arial, sans-serif;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+        }
+
+        #graphics-warning button {
+            display: block;
+            margin: 10px auto 0;
+            padding: 6px 18px;
+            background: #FFD700;
+            color: #000;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+        }
     </style>
     <script src="TemplateData/UnityProgress.js"></script>
     <script src="Build/UnityLoader.js"></script>
@@ -129,6 +159,10 @@
 
 <body>
     <div class="webgl-content">
+      <div id="graphics-warning">
+        ⚠️ Warning: The game can't render if you don't turn on Fast Graphics in settings.
+        <button onclick="document.getElementById('graphics-warning').remove()">OK</button>
+      </div>
       <div id="loading-text" style="color: white; font-size: 48px; font-family: cursive; text-align: center; margin-top: 20px;">LOADING...</div>
         <div id="unityContainer"></div>
     </div>
